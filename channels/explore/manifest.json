@@ -1,14 +1,19 @@
 {
-  "release_id": 1795245018,
-  "version": "0.3.6",
+  "release_id": 1796032397,
+  "version": "0.3.7",
   "hardware": "esp32s3-n16r8",
   "channel": "explore",
-  "url": "https://cdn.jsdelivr.net/gh/spw-audio-lab/sparrow-ota@v0.3.6/channels/explore/airplay2-receiver.bin",
-  "sha256": "3dc52f9760f6daa2176e0093561db4ac66b2e82daf1632c7bac435d7b8cbcc8f",
-  "size": 2799152,
-  "date": "2026-11-21",
-  "notes": "Explore 0.3.6 更新\n\n- 优化小米妙播多设备播放的声音同步。\n- 修复小米妙播多设备播放时音量调节无效的问题。\n- 改善小米妙播断开后重新连接的体验。\n- 优化离线模式下的设备连接。\n- 提升在线和离线模式下 AirPlay 低延迟与少丢帧播放的稳定性。\n- 改善 DLNA 语音播放兼容性。",
+  "url": "https://cdn.jsdelivr.net/gh/spw-audio-lab/sparrow-ota@v0.3.7/channels/explore/airplay2-receiver.bin",
+  "sha256": "3e0d9eab96eda4167edf7a6306d9c53ca2994ba2cc7c7e1edb3d1dd814b8fa9d",
+  "size": 2861536,
+  "date": "2026-11-30",
+  "notes": "Explore 0.3.7 更新\n\n- 改善多种音频格式的播放与设备连接体验。\n- 优化 DLNA 播放控制与连续播放体验。\n- 完善音频输出与设备管理。",
   "changelog": [
+    {
+      "version": "0.3.7",
+      "date": "2026-11-30",
+      "notes": "Explore 0.3.7 更新\n\n- 改善多种音频格式的播放与设备连接体验。\n- 优化 DLNA 播放控制与连续播放体验。\n- 完善音频输出与设备管理。"
+    },
     {
       "version": "0.3.6",
       "date": "2026-11-21",
