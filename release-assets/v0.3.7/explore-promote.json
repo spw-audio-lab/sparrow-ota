@@ -1,5 +1,6 @@
 {
   "version": "0.3.7",
   "channel": "explore",
-  "action": "promote"
+  "action": "promote",
+  "notes_revision": "2026-12-01"
 }
