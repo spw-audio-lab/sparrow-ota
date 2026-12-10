@@ -297,41 +297,50 @@ jobs:
             exit 1
           fi
 
-      - name: Refresh mutable manifest cache
+      - name: Verify live update manifests
         if: steps.release.outputs.action == 'promote'
         shell: bash
         run: |
-          curl --fail --silent --show-error --retry 3 \
-            "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/channels/explore/manifest.json"
-
-      - name: Verify public update routes
-        if: steps.release.outputs.action == 'promote'
-        shell: bash
-        run: |
-          expected_release_id="$(jq -r '.release_id' "${{ steps.release.outputs.candidate }}")"
-          expected_sha256="$(jq -r '.sha256' "${{ steps.release.outputs.candidate }}")"
+          expected="$(jq -ceS . "${{ steps.release.outputs.candidate }}")"
           routes=(
             "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/channels/explore/manifest.json"
-            "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/channels/explore/manifest.json"
             "${{ vars.R2_PUBLIC_BASE_URL }}/channels/explore/manifest.json"
           )
 
           for route in "${routes[@]}"; do
             matched=false
             for attempt in $(seq 1 12); do
-              payload="$(curl --fail --silent --show-error --location \
-                --max-time 15 "${route}?cb=${GITHUB_SHA}-${attempt}")"
-              release_id="$(jq -r '.release_id // 0' <<<"$payload")"
-              sha256="$(jq -r '.sha256 // ""' <<<"$payload")"
-              if [[ "$release_id" == "$expected_release_id" &&
-                    "$sha256" == "$expected_sha256" ]]; then
+              if payload="$(curl --fail --silent --show-error --location \
+                  --max-time 15 "${route}?cb=${GITHUB_SHA}-${attempt}")" &&
+                 actual="$(jq -ceS . <<<"$payload")" &&
+                 [[ "$actual" == "$expected" ]]; then
                 matched=true
                 break
               fi
               sleep 5
             done
             if [[ "$matched" != true ]]; then
-              echo "Public manifest route is stale: $route" >&2
+              echo "::error::Live manifest does not match the staged release: $route"
               exit 1
             fi
           done
+
+      - name: Refresh and check legacy jsDelivr manifest
+        if: steps.release.outputs.action == 'promote'
+        shell: bash
+        run: |
+          path="gh/${GITHUB_REPOSITORY}@main/channels/explore/manifest.json"
+          if ! curl --fail --silent --show-error --retry 2 --max-time 10 \
+              "https://purge.jsdelivr.net/$path"; then
+            echo "::warning::jsDelivr branch cache refresh request failed"
+          fi
+
+          expected="$(jq -ceS . "${{ steps.release.outputs.candidate }}")"
+          if payload="$(curl --fail --silent --show-error --location --max-time 15 \
+              "https://cdn.jsdelivr.net/$path")" &&
+             actual="$(jq -ceS . <<<"$payload")" &&
+             [[ "$actual" == "$expected" ]]; then
+            echo "Legacy jsDelivr manifest matches the live release"
+          else
+            echo "::warning::Legacy jsDelivr branch manifest has not caught up. The live manifests and versioned downloads were verified."
+          fi
